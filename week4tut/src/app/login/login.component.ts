@@ -7,42 +7,38 @@ import { Router } from '@angular/router';
   standalone: true,
   imports: [FormsModule],
   templateUrl: './login.html',
-  styleUrl: './login.css',
+  styleUrls: ['./login.css']
 })
 export class LoginComponent {
 
-  email: string = '';
-  password: string = '';
-  errorMessage: string = '';
-
-  users = [
-    { email: "user@test.com", password: "123" },
-    { email: "user2@test.com", password: "456" },
-    { email: "user3@test.com", password: "789" }
-  ];
+  username = '';
+  password = '';
 
   constructor(private router: Router) {}
-login() {
-  if (!this.email.includes('@')) {
-    this.errorMessage = 'Email must contain @';
-    return;
+
+  login() {
+    fetch('http://localhost:3000/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: this.username,
+        password: this.password
+      })
+    })
+    .then(res => res.json())
+    .then(result => {
+
+      if (result.valid) {
+        localStorage.setItem("currentUser", JSON.stringify(result));
+        this.router.navigate(['/profile']);
+      } else {
+        alert("Invalid username or password");
+      }
+
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Server error");
+    });
   }
-
- const validEndings = ['.com', '.org', '.gov', '.edu', '.net'];
-
-if (!validEndings.some(end => this.email.endsWith(end))) {
-  this.errorMessage = 'Email must end with .com, .org, .gov, .edu or .net';
-  return;
-}
-  const match = this.users.find(
-    u => u.email === this.email && u.password === this.password
-  );
-
-  if (match) {
-    this.errorMessage = '';
-    this.router.navigate(['/profile']);
-  } else {
-    this.errorMessage = 'Invalid email or password';
-  }
-}
 }
